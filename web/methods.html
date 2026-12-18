@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methods &amp; sources · Hydrofoil Corridors · India</title>
+<meta name="description" content="Full method, equations, assumptions and sources for the Hydrofoil Corridors India study.">
+<link rel="stylesheet" href="css/site.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232A343B'/%3E%3Cpath d='M5 19h22l-3 4H8z' fill='%23F2EFE8'/%3E%3Cpath d='M10 23v4M22 23v4M7 27h18' stroke='%231A6B6D' stroke-width='2'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="mast"><div class="in"></div></header>
+<main class="wrap">
+<article class="doc">
+  <section class="hero">
+    <div class="kicker">Methods &amp; sources</div>
+    <h1>How every number is made</h1>
+    <p class="thesis">One JavaScript file, <a id="modellink" href="#"><code>web/js/model.js</code></a>, does every calculation on these pages and
+      in the tests. The tables of boats and assumptions below are generated from that file when this page loads. Each input is tagged:
+      <span class="kind maker">maker</span> a manufacturer's published figure, <span class="kind reported">reported</span> from officials,
+      regulators or the press, <span class="kind ours">ours</span> our assumption, which you can change in the calculator.</p>
+  </section>
+
+  <nav class="toc card">
+    <ol>
+      <li><a href="#q">Question and scope</a></li><li><a href="#geo">Corridors and distances</a></li>
+      <li><a href="#boats">Boats</a></li><li><a href="#ops">Timetable and continuous charging</a></li>
+      <li><a href="#wx">Weather, closures and capacity factor</a></li><li><a href="#capex">Capital cost</a></li>
+      <li><a href="#opex">Running cost</a></li><li><a href="#fin">Cost per passenger, break-even, NPV</a></li>
+      <li><a href="#demand">Demand curves: does size help?</a></li><li><a href="#trav">The traveller's view</a></li>
+      <li><a href="#diesel">Diesel comparator and CO₂</a></li><li><a href="#params">All assumptions</a></li>
+      <li><a href="#data">Data and sources</a></li><li><a href="#limits">What this does not do</a></li>
+      <li><a href="#repro">Reproduce</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="q">1 · Question and scope</h2>
+  <p>Which short Indian sea and creek crossings would gain most from a fast electric hydrofoil ferry, and what would a
+    <b>premium daily service</b> cost to run? "Premium" means a fare above today's launch or Ro-Pax ticket in exchange for a large
+    time saving and a quiet, smooth ride. "Daily service done right" means a published timetable from morning to night, every day the
+    sea allows, with boats charging at the jetty between trips instead of sitting idle.</p>
+  <p>Six example corridors were chosen to span the cases: three in Mumbai harbour (a long road detour to Alibag; a short one to Uran,
+    shortened further by the Atal Setu bridge in 2024; and the new Navi Mumbai airport), two across Gujarat's gulfs where the road goes
+    round the head of the gulf (Surat–Bhavnagar, Jamnagar–Mundra), and one island route with no road at all (Port Blair–Swaraj Dweep).</p>
+  <p>The study does <b>not</b> forecast ridership. Instead it asks how many passengers each corridor would need, at what fare, for the
+    service to cover its full cost including capital, and shows the break-even load factor and break-even fare.</p>
+
+  <h2 id="geo">2 · Corridors and distances</h2>
+  <p>Each corridor has four points: a city point, its ferry terminal, the other terminal and the other city point.</p>
+  <ul>
+    <li><b>Water distance.</b> Where OpenStreetMap has a <code>route=ferry</code> way between the two terminals (endpoints within 3 km),
+      its length is used (Gateway–Mandwa, Gateway–Uran, Port Blair–Havelock). Otherwise we placed waypoints by hand and checked them
+      against the OSM coastline (<code>scripts/check_paths.py</code> reports 0 % of every path on land). For Hazira–Ghogha the
+      reported sailing distance (≈ 90 km) is used for costing because the drawn straight line (≈ 75 km) ignores the gulf's shoals.</li>
+    <li><b>Road distance and time.</b> OSRM (OpenStreetMap routing) shortest driving route between the city points, free-flow time.
+      Where a trip time is reported (Mumbai–Alibag, 2½–3 h) we use it; otherwise free-flow × a congestion factor (ours: 1.6 in Mumbai,
+      1.25 in Gujarat, 1.2 in the Andamans).</li>
+    <li><b>First and last mile.</b> OSRM from each city point to its terminal, × the smaller of the congestion factor and 1.3.</li>
+  </ul>
+  <div class="tbl"><table id="cortab"></table></div>
+
+  <h2 id="boats">3 · Boats</h2>
+  <p>Four classes. Only the first is in passenger service today. The 150-seat class follows the 24 m electric foiling ferry whose maker
+    reports three hulls delivered in Belfast in January 2026; its energy use, battery and price are not public, so those are our
+    assumptions. The 100- and 200-seat boats are our scaling and are labelled as such everywhere.</p>
+  <div class="tbl"><table id="vtab"></table></div>
+  <div id="vnotes" class="small" style="margin-top:8px"></div>
+
+  <h2 id="ops">4 · Timetable and continuous charging</h2>
+  <p>One leg (terminal to terminal):</p>
+  <div class="eq">speed_kmh  = speed_kn × 1.852
+leg_min    = water_km ÷ speed_kmh × 60 + manoeuvring_min
+leg_kWh    = water_km × e_kWh_per_km × (1 + hotel_load)
+usable_kWh = battery_kWh × (1 − reserve)          → the leg is out of range if leg_kWh > usable_kWh</div>
+  <p><b>Continuous operation</b> (charging at the jetty, the reference case). Each stop must put back what the last leg used. With a
+    charger of <i>P</i> kW (grid side) and efficiency η at both ends:</p>
+  <div class="eq">dwell_min  = max(minimum dwell, leg_kWh ÷ (P × η) × 60)          (charger at one end only: that end replaces 2 legs)
+cycle_min  = 2 × leg_min + 2 × dwell_min
+boats      = ceil(cycle_min ÷ headway_min)                     running boats; +1 spare when 3 or more run
+departures = floor(service_h × 60 ÷ headway_min)                per direction per day
+legs/day   = 2 × departures</div>
+  <p><b>Overnight charging only</b> (for comparison): a boat flies <code>floor(usable_kWh ÷ leg_kWh)</code> legs and is then spent, so</p>
+  <div class="eq">boats = max( ceil(cycle_min ÷ headway_min),  ceil(legs/day ÷ legs_per_charge) )</div>
+  <p>The "day on one boat" chart steps a single boat through the service day: sail (state of charge falls by <code>leg_kWh</code>),
+    dwell (rises by at most <code>P × η × dwell</code>, capped at full), repeat. A test checks the charge never drops below the reserve
+    in continuous mode.</p>
+  <p><b>Charger sizing.</b> Berths per end = <code>ceil(actual dwell ÷ headway)</code>; installed kW = berths × ends × <i>P</i>; the grid
+    connection pays a demand charge on <code>kW ÷ 0.95</code> kVA.</p>
+  <p><b>Battery wear.</b> Equivalent full cycles per boat-year = annual leg energy ÷ (battery kWh × running boats). Packs replaced per
+    boat-year = <code>max(cycles ÷ cycle life, 1 ÷ calendar life)</code>, costed at the replacement price per kWh. In all-day service
+    this is one of the largest running costs, which is why charge-between-trips operation is an engineering <i>and</i> a business choice.</p>
+
+  <h2 id="wx">5 · Weather, closures and capacity factor</h2>
+  <p>Sea state comes from ERA5 reanalysis (hourly significant wave height H<sub>s</sub>, 2015–2024, 06–21 h local time) at one
+    0.5° open-sea cell per region. For each month we know the share of hours with H<sub>s</sub> ≤ 1, 1.5, 2, 2.5, 3, 4 and 5 m.
+    Harbours and gulfs are calmer than the open-sea cell, so each corridor has a <b>shelter factor</b> (ours, 0.5–0.9):</p>
+  <div class="eq">local Hs ≤ limit  ⇔  offshore Hs ≤ limit ÷ shelter          (linear interpolation between table steps)
+foil share  = share(offshore Hs ≤ foil_limit ÷ shelter)
+hull share  = share(offshore Hs ≤ hull_limit ÷ shelter) − foil share      (0 if hull-borne sailing is off or a hull-borne leg exceeds the battery)
+cancel      = 1 − foil − hull</div>
+  <p>Hull-borne hours sail at the boat's displacement speed, so they carry fewer legs (× leg_min_foil ÷ leg_min_hull) and use more energy
+    per km (× hull energy factor). Where the Maharashtra Maritime Board's monsoon rule applies (Gateway–Mandwa passenger boats stop
+    26 May – 31 August), those days are closed. Technical availability removes days only when there is no spare boat.</p>
+  <p><b>Capacity factor.</b> We report two, both per running boat:</p>
+  <div class="eq">time capacity factor = sailing hours ÷ 8,760
+seat-km capacity factor = passenger-km ÷ (seats × speed_kmh × 8,760)</div>
+  <p>The hour waterfall splits 8,760 h into night (outside the service window), monsoon closure, too rough, boat unavailable, at the
+    jetty (boarding and charging) and sailing; a test checks the parts add up to the whole.</p>
+  <div id="wavetab" class="tbl"></div>
+
+  <h2 id="capex">6 · Capital cost</h2>
+  <div class="eq">boats    = (running + spare) × boat price
+chargers = installed MW × charger cost per MW (charger, transformer, cabling, grid connection)
+jetties  = 2 × jetty upgrade cost (floating pontoon, gangway, shelter)</div>
+
+  <h2 id="opex">7 · Running cost (per year)</h2>
+  <div class="eq">electricity  = grid kWh × tariff                     grid kWh = leg kWh × legs ÷ η
+demand       = kVA × ₹/kVA/month × 12
+crew         = running boats × ceil(service_h ÷ 8) shifts × (captain + (crew−1) × deckhand) × 12 × relief
+jetty staff  = 2 × staff per jetty × 12
+maintenance  = boat capital × maintenance %;   insurance = boat capital × insurance %
+battery      = packs per boat-year × battery kWh × ₹/kWh × all boats
+levy         = passengers × levy per passenger
+overheads    = overhead % × the sum of the above</div>
+
+  <h2 id="fin">8 · Cost per passenger, break-even and NPV</h2>
+  <div class="eq">CRF(r, n)          = r ÷ (1 − (1 + r)^−n)                      capital recovery factor
+annualised capital = Σ asset capital × CRF(WACC, asset life)
+cost per passenger = (annualised capital + running cost) ÷ passengers per year
+break-even fare    = cost per passenger × (1 + GST)
+break-even load    = load factor at which net fare revenue = annualised capital + running cost  (bisection)
+NPV                = −capital₀ + Σ₁²⁰ (revenue − running cost − renewals) ÷ (1 + WACC)^t + jetty residual value
+IRR                = rate at which NPV = 0 (bisection);  capital grant for NPV = 0 = −NPV ÷ capital₀</div>
+  <p>All figures are in today's rupees (real terms), so the WACC is a real rate. Revenue is passengers × fare ÷ (1 + GST). No
+    advertising, cargo, parking or government support is counted.</p>
+
+  <h2 id="demand">9 · Demand curves: does a 100–200 seat boat help?</h2>
+  <p>A fixed load factor flatters big boats (more seats, more "passengers"). So the size comparison instead fixes the <b>demand</b>
+    (year-average passengers a day) and lets each boat choose its cheapest headway from 10, 15, 20, 30, 45, 60, 90, 120 and 180 minutes,
+    with no trip planned above 85 % full:</p>
+  <div class="eq">for each headway h:  capacity = passengers/year at load factor 1;  lf = demand × 365 ÷ capacity
+                      if lf ≤ 0.85: cost(h) = cost per passenger at (h, lf)
+cost(demand) = min over h;  undefined if even a 10-minute headway cannot carry it</div>
+
+  <h2 id="trav">10 · The traveller's view</h2>
+  <div class="eq">hydrofoil door to door = drive to jetty + check-in buffer + min(headway ÷ 2, 15) wait + leg_min + 5 min + drive from jetty
+road door to door      = reported trip time, or OSRM free-flow × congestion
+today's boat           = the same access legs + the reported crossing time
+full price of the trip = fare (+ taxi to and from jetties) + value of time × hours</div>
+
+  <h2 id="diesel">11 · Diesel comparator and CO₂</h2>
+  <p>To show what electrification buys, each scenario is repeated with a diesel fast boat of the same seats and speed on the same
+    timetable (no chargers, no battery). Its price is a fraction of the electric foil's (ours, default 0.35×) and its fuel use is
+    2.5 L/km at 30 seats, scaled as (seats ÷ 30)<sup>0.7</sup> (ours; 1.2× in hull-borne hours). CO₂: 2.68 kg per litre of diesel;
+    grid electricity at the CEA baseline emission factor (≈ 0.71 kg/kWh). On cost alone the diesel boat is often cheaper per passenger;
+    the electric case rests on lower and steadier energy costs, no fuel-price risk, far less noise and wake, local air quality and CO₂.</p>
+
+  <h2 id="params">12 · All assumptions</h2>
+  <p>The reference values used on the Corridors page. Every one can be changed in the calculator, and a changed scenario can be shared
+    as a link.</p>
+  <div class="tbl"><table id="ptab"></table></div>
+
+  <h2 id="data">13 · Data and sources</h2>
+  <ul>
+    <li><b>OpenStreetMap</b> India extract (Geofabrik, 15 Nov 2026): coastline, ferry routes, place names. © OpenStreetMap contributors, ODbL.</li>
+    <li><b>OSRM</b> public routing server (router.project-osrm.org) on OpenStreetMap data: road distances, free-flow times, road lines.</li>
+    <li><b>ERA5</b> hourly wave height, Copernicus Climate Change Service, via the Open-Meteo Marine API (CC BY 4.0).</li>
+    <li><b>India outline</b>: Survey-of-India state boundaries as packaged by datameet/maps.</li>
+    <li><b>Boats</b>: Candela P-12 Shuttle specification page; Artemis Technologies EF-24 Passenger page and press releases.</li>
+    <li><b>Mumbai trial, fares and times</b>: mymaharashtra.in report of 1 Dec 2026 (updated 6 Dec) citing Loksatta, Hindustan Times,
+      Mid-day and Livemint; Ports Minister's statement on ₹22 crore per boat (20 Nov 2026).</li>
+    <li><b>Electricity tariff</b>: MSEDCL multi-year tariff petition to MERC, FY 2025-26 proposal for HT EV charging
+      (₹7.40/kVAh + ₹1.44 wheeling, ₹80/kVA/month). MERC stayed parts of the order; check the tariff in force before using these numbers.</li>
+  </ul>
+  <div id="srclist"></div>
+
+  <h2 id="limits">14 · What this does not do</h2>
+  <ul>
+    <li>No ridership forecast. Demand is an input; the outputs say what demand is needed.</li>
+    <li>Wave data are open-sea cells; the shelter factors are judgement. Tidal currents (the Gulf of Khambhat has one of the largest tidal
+      ranges in India), tide windows for shallow jetties, mudflats, monsoon swell inside harbours, debris and fishing nets are not modelled.
+      Foils need depth: shallow jetties need dredged berths or long pontoons.</li>
+    <li>Hand-placed routes are schematic. Real routes must respect channels, port limits, speed limits near jetties and protected areas
+      (the Gulf of Kutch Marine National Park lies off Jamnagar).</li>
+    <li>Vessel prices, energy use and battery sizes for the 100–200 seat classes are assumptions; no such boat has a public Indian price.</li>
+    <li>Regulatory approval (DG Shipping, state maritime boards), crew certification for high-speed craft, and grid capacity at jetties are
+      taken as solvable; each can delay or stop a corridor.</li>
+    <li>Taxes other than GST on fares, import duties, depreciation tax shields and any subsidy are not included.</li>
+  </ul>
+
+  <h2 id="repro">15 · Reproduce</h2>
+  <div class="eq">scripts/01_osm_extract.py       OSM coastline, ferry ways, places   (needs the Geofabrik India .pbf)
+scripts/02_fetch_roads_waves.py  OSRM roads + ERA5 waves                (cached in raw/)
+scripts/03_build_data.py         web/data/corridors.json, maps, India outline
+scripts/check_paths.py           QA: share of each water path on land (expect 0 %)
+node --test tests/               model tests (hand calculations + consistency)
+node scripts/results.mjs         results/results.csv and results/RESULTS.md</div>
+</article>
+</main>
+<footer><div class="in"></div></footer>
+<script type="module" src="js/methods.js"></script>
+</body>
+</html>

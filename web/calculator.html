@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculator · Hydrofoil Corridors · India</title>
+<meta name="description" content="Capex, opex, capacity factor, continuous-charging schedule and break-even fare for an electric hydrofoil ferry on six Indian corridors.">
+<link rel="stylesheet" href="css/site.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232A343B'/%3E%3Cpath d='M5 19h22l-3 4H8z' fill='%23F2EFE8'/%3E%3Cpath d='M10 23v4M22 23v4M7 27h18' stroke='%231A6B6D' stroke-width='2'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="mast"><div class="in"></div></header>
+<main class="wrap">
+  <div class="calc">
+    <aside class="side card" id="side">
+      <div class="ctl"><label for="c">Corridor</label><select id="c"></select></div>
+      <div class="ctl"><label for="v">Boat</label><select id="v"></select><div class="src" id="vstat"></div></div>
+      <div class="ctl"><label for="fare">Fare, one way (incl. GST) <span class="v" id="fare-v"></span></label>
+        <input type="range" id="fare" min="100" max="5000" step="50"><div class="src" id="fare-note"></div></div>
+      <div id="params"></div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn ghost" id="reset">Reset</button>
+        <button class="btn ghost" id="copy">Copy link</button>
+        <button class="btn ghost" id="dl">Download JSON</button>
+      </div>
+    </aside>
+
+    <section>
+      <div class="hero" style="padding-top:0">
+        <div class="kicker" id="kick">Calculator</div>
+        <h1 id="title" style="font-size:clamp(26px,3vw,38px)">—</h1>
+        <p class="thesis" id="lede" style="font-size:15.5px"></p>
+        <a class="btn ghost jump" href="#side">Adjust the inputs ↓</a>
+      </div>
+      <div id="flags"></div>
+      <div class="kpis" id="kpis"></div>
+
+      <div class="grid g2" style="margin-top:16px">
+        <div class="card panel"><h3>The route</h3><div class="sub" id="mapsub"></div><div id="map"></div></div>
+        <div class="card panel"><h3>Door to door</h3><div class="sub">Minutes, and the trip's full price when the traveller's time is valued at the rate set under "Traveller".</div><div id="trav"></div></div>
+      </div>
+
+      <div class="card panel" style="margin-top:16px">
+        <h3>A day on one boat: continuous operation</h3>
+        <div class="sub" id="socsub"></div>
+        <div class="legend"><span><i style="background:#1A6B6D"></i>charging at the jetty between trips</span><span><i style="background:#C0553A"></i>overnight charging only</span><span><i style="background:#B8B2A4"></i>reserve never used</span></div>
+        <div id="soc"></div>
+        <div id="socnums" class="stats" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:8px"></div>
+      </div>
+
+      <div class="grid g2" style="margin-top:16px">
+        <div class="card panel"><h3>Capacity factor: where the hours go</h3><div class="sub">One running boat's 8,760 hours a year, averaged over the fleet.</div><div id="cf"></div></div>
+        <div class="card panel"><h3>Sea state by month</h3><div class="sub" id="wsub"></div><div id="months"></div></div>
+      </div>
+
+      <div class="card panel" style="margin-top:16px">
+        <h3>Cost per passenger</h3>
+        <div class="sub">Annualised capital (at the cost of capital, over each asset's life) plus running costs, divided by passengers a year. Compared with a diesel fast boat of the same size on the same timetable, and with the fare.</div>
+        <div id="costleg" class="legend"></div>
+        <div id="cost"></div>
+      </div>
+
+      <div class="grid g2" style="margin-top:16px">
+        <div class="card panel"><h3>Twenty years of cash</h3><div class="sub">Annual cash after running costs (bars) and cumulative discounted cash (line). Real terms; capital at year 0, chargers renewed at end of life.</div><div id="cash"></div></div>
+        <div class="card panel"><h3>What moves the cost per passenger</h3><div class="sub">Each input moved ±25 % (within its allowed range), all else fixed.</div><div id="tornado"></div></div>
+      </div>
+
+      <div class="card panel" style="margin-top:16px">
+        <h3>Same corridor, four boat sizes: how many travellers does each need?</h3>
+        <div class="sub">Cost per passenger against daily demand. For each demand level every boat runs the headway that serves it most cheaply, no trip planned above 85 % full. All other settings as on the left. Bigger boats pay only when people come to fill them.</div>
+        <div id="sizes"></div>
+      </div>
+
+      <div class="card panel" style="margin-top:16px">
+        <h3>All numbers</h3>
+        <div class="tbl" style="max-height:520px;overflow:auto"><table id="all"></table></div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer><div class="in"></div></footer>
+<script type="module" src="js/calc.js"></script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hydrofoil Corridors · India</title>
+<meta name="description" content="Where would an electric hydrofoil ferry save Indians the most time, and what would a premium daily service cost? Six corridors, every calculation open.">
+<link rel="stylesheet" href="css/site.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232A343B'/%3E%3Cpath d='M5 19h22l-3 4H8z' fill='%23F2EFE8'/%3E%3Cpath d='M10 23v4M22 23v4M7 27h18' stroke='%231A6B6D' stroke-width='2'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="mast"><div class="in"></div></header>
+<main class="wrap">
+  <section class="hero">
+    <div class="kicker">Open study · water transport · India</div>
+    <h1>Where would a flying electric ferry earn its fare?</h1>
+    <p class="thesis">Along India's coast the water route is often three to seven times shorter than the road around
+      a creek, bay or gulf. An electric hydrofoil turns that geometry into time: it lifts its hull out of the water and
+      cruises at 25–35 knots on a fraction of a fast diesel boat's energy. This study takes six corridors and works out,
+      in the open, what a <b>premium, all-day, every-day</b> service would cost and what it would save its riders.</p>
+    <div class="callout">In December 2026 the Maharashtra Maritime Board began trials of a Candela P-12 ("Devyaan")
+      between the Gateway of India and Mandwa. A pilot proves the boat. A daily service also has to work as a business:
+      boats charging at the jetty between trips, a timetable people can rely on, and fares that cover the costs.
+      That is what these pages calculate.</div>
+  </section>
+
+  <section>
+    <div class="grid g2" style="align-items:start">
+      <div class="card">
+        <h3>Six corridors</h3>
+        <p class="small">Click a marker to jump to its card. Mumbai's three routes overlap at this scale.</p>
+        <div id="india"></div>
+      </div>
+      <div class="card">
+        <h3>Water versus road</h3>
+        <p class="small">Distance between the two city points. Teal: by water (terminal to terminal). Terracotta: shortest road (OSRM).
+          The ratio is the detour a hydrofoil cuts out.</p>
+        <div id="detour"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>The corridors</h2>
+      <span class="small">Reference scenario: a boat every 30 minutes in Mumbai and every 60–120 minutes on the long routes,
+        06:00–22:00 every day, half the seats sold on average, charging at both jetties. Each card uses the smallest boat that can
+        fly the route on one charge. Change any of it in the <a href="calculator.html">calculator</a>.</span></div>
+    <div class="legend"><span><i style="background:#1A6B6D"></i>water route</span><span><i style="background:#C0553A"></i>road (dashed)</span><span><i style="background:#4C5760"></i>drive to / from the jetty (dotted)</span></div>
+    <div id="cards" class="grid g3"></div>
+  </section>
+
+  <section>
+    <h2>Door to door</h2>
+    <p class="small" style="max-width:860px">Minutes from city point to city point. The hydrofoil trip includes driving to and from
+      each jetty, a 10-minute check-in buffer, half the headway as a wait (at most 15 minutes) and 5 minutes to get off.
+      Road times are reported trip times where a source gives one, otherwise OSRM free-flow time × a congestion factor (our assumption).</p>
+    <div class="card"><div class="legend"><span><i style="background:#C0553A"></i>road</span><span><i style="background:#B58129"></i>today's boat</span><span><i style="background:#1A6B6D"></i>electric hydrofoil</span></div><div id="d2d"></div></div>
+  </section>
+
+  <section>
+    <h2>Does a 100–200 seat boat help?</h2>
+    <p class="small" style="max-width:900px">Cost per passenger against how many people actually travel (year-average passengers a day).
+      For every demand level each boat runs the headway that serves it most cheaply, with no trip planned above 85 % full.
+      The 30-seat P-12 is in service today; a 150-seat, 24 m electric foiling ferry has been built in Belfast; the 100- and 200-seat
+      boats are our scaling. A line stops where the boat cannot carry the demand even every 10 minutes, or cannot fly the route at all.</p>
+    <div class="legend" id="dleg"></div>
+    <div id="demand" class="grid g3"></div>
+  </section>
+
+  <section>
+    <h2>What the numbers say</h2>
+    <div id="findings" class="grid g3"></div>
+  </section>
+</main>
+<footer><div class="in"></div></footer>
+<script type="module" src="js/index.js"></script>
+</body>
+</html>
