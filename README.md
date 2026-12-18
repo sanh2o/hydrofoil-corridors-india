@@ -54,7 +54,7 @@ raw/roads.json, raw/waves.json   cached OSRM and ERA5 extracts
 Run it:
 
 ```bash
-node --test tests/            # 16 tests
+node --test tests/*.test.mjs  # 16 tests
 node scripts/results.mjs      # regenerate results/
 python3 -m http.server -d web 8000   # open http://localhost:8000
 ```

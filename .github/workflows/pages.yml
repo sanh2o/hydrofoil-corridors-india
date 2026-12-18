@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/
+      - run: node --test tests/*.test.mjs*.test.mjs
       - run: |
           node scripts/results.mjs
           git diff --exit-code results/ || (echo "results/ is stale: run node scripts/results.mjs" && exit 1)

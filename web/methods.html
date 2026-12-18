@@ -193,7 +193,7 @@ full price of the trip = fare (+ taxi to and from jetties) + value of time × ho
 scripts/02_fetch_roads_waves.py  OSRM roads + ERA5 waves                (cached in raw/)
 scripts/03_build_data.py         web/data/corridors.json, maps, India outline
 scripts/check_paths.py           QA: share of each water path on land (expect 0 %)
-node --test tests/               model tests (hand calculations + consistency)
+node --test tests/*.test.mjs     model tests (hand calculations + consistency)
 node scripts/results.mjs         results/results.csv and results/RESULTS.md</div>
 </article>
 </main>
